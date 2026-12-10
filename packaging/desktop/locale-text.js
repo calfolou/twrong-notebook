@@ -57,13 +57,13 @@ function desktopText(locale) {
         };
     }
     return {
-        windowTitle: '小马错题本',
-        loadingTitle: '小马错题本',
-        loadingHint: '小马错题本正在启动，首次运行需要初始化数据库，请稍候…',
-        serviceStoppedTitle: '小马错题本服务已停止',
+        windowTitle: '团宝错题本',
+        loadingTitle: '团宝错题本',
+        loadingHint: '团宝错题本正在启动，首次运行需要初始化数据库，请稍候…',
+        serviceStoppedTitle: '团宝错题本服务已停止',
         serviceStoppedDetail: (exitCode, logFile) =>
             `服务进程意外退出（退出码 ${exitCode}）。\n日志：${logFile}`,
-        startupFailedTitle: '小马错题本启动失败',
+        startupFailedTitle: '团宝错题本启动失败',
         crashTitle: '页面进程异常退出',
         crashDetail: (reason) => `渲染进程已退出（${reason}），可重新加载页面。`,
         loadFailedTitle: '页面加载失败',

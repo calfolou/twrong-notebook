@@ -2,7 +2,7 @@
   <img src="public/icons/icon.png" width="128" height="128" alt="PonyNote app icon">
 </p>
 
-# PonyNote (小马错题本)
+# PonyNote (团宝错题本)
 
 [简体中文](README.md) | **English**
 

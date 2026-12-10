@@ -141,8 +141,8 @@ describe('desktop locale text', () => {
 
     it('zh-CN 使用中文文案，覆盖标题、加载页、弹窗与按钮', () => {
         const zh = localeText.desktopText('zh-CN');
-        expect(zh.windowTitle).toBe('小马错题本');
-        expect(zh.loadingTitle).toBe('小马错题本');
+        expect(zh.windowTitle).toBe('团宝错题本');
+        expect(zh.loadingTitle).toBe('团宝错题本');
         expect(zh.loadingHint).toContain('正在启动');
         expect(zh.serviceStoppedTitle).toContain('服务已停止');
         expect(zh.startupFailedTitle).toContain('启动失败');
