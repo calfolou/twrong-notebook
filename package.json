@@ -86,7 +86,7 @@
     "clsx": "^2.1.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
-    "jsdom": "^30.1.3",
+    "jsdom": "^31.0.1",
     "lucide-react": "^1.65.0",
     "prisma": "5.22.0",
     "tailwind-merge": "^3.4.0",
