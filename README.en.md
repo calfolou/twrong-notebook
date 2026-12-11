@@ -216,8 +216,8 @@ Download the package for your platform from the [download page](https://www.pony
 | fnOS | `WrongNotebook-FnOS-<version>-x86.fpk`, `WrongNotebook-FnOS-<version>-arm.fpk` |
 | Synology DSM | `WrongNotebook-Synology-<version>-x86_64.spk` / `-arm64.spk` (manual install in Package Center; Docker package with the image bundled, requires Container Manager) |
 | QNAP QTS | `WrongNotebook-QNAP-<version>-x86_64.qpkg` / `-arm64.qpkg` (manual install in App Center; Docker package with the image bundled, requires Container Station) |
-| Android phone / tablet (standalone) | `WrongNotebook-Android-Phone-<version>.apk` (portrait), `WrongNotebook-Android-Tablet-<version>.apk` (rotates between portrait and landscape) |
-| Android phone / tablet (client) | `WrongNotebook-Android-Client-Phone-<version>.apk`, `WrongNotebook-Android-Client-Tablet-<version>.apk` |
+
+> Android APK builds and releases are paused. Previously published APKs may still be available in their historical Releases.
 
 See the Windows [Code signing policy](doc/CODE_SIGNING.en.md) and [privacy policy](doc/PRIVACY.en.md). The project has been accepted by SignPath Foundation and is testing the integration with a test certificate; Windows installers released before the production certificate is enabled remain unsigned. The maintainer's [setup guide](doc/WINDOWS_SIGNING.md) describes the activation steps.
 

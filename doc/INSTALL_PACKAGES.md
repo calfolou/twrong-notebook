@@ -11,15 +11,14 @@
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
 | 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` | 套件中心手动安装；内置镜像的 Docker 套件，需 Container Manager |
 | 威联通 QTS | `WrongNotebook-QNAP-<版本>-x86_64.qpkg` / `-arm64.qpkg` | App Center 手动安装；内置镜像的 Docker 套件，需 Container Station |
-| 安卓手机 | `WrongNotebook-Android-Phone-<版本>.apk` | 单机版，内置服务端，无需部署服务器；锁定竖屏 |
-| 安卓平板 | `WrongNotebook-Android-Tablet-<版本>.apk` | 单机版，内置服务端，无需部署服务器；横竖屏自动旋转 |
-| 安卓手机 / 平板（客户端） | `WrongNotebook-Android-Client-Phone-<版本>.apk` / `-Client-Tablet-<版本>.apk` | 客户端版，连接已部署的服务器 |
 
 校验和见 Release 中的 `SHA256SUMS.txt`。
 
-除安卓客户端版和群晖/威联通 Docker 套件外，所有安装包（含安卓单机版）运行同一个服务端（Next.js standalone 构建）和启动器 `packaging/runtime/launcher.js`，行为与 Docker 镜像一致；群晖/威联通套件直接运行同版本 Docker 镜像：
+安卓 APK 暂停构建和发布；此前已发布的 APK 仍可在对应的历史 Release 中获取。
 
-- 首次启动复制预置数据库（含系统标签，不含管理员）。服务启动后在日志中打印一次性初始化链接，令牌同时保存在数据目录的 `config/setup-token`；打开链接设置管理员账号后令牌即删除。桌面版和安卓单机版会自动打开该链接。
+除历史安卓客户端版和群晖/威联通 Docker 套件外，安装包（含历史安卓单机版）运行同一个服务端（Next.js standalone 构建）和启动器 `packaging/runtime/launcher.js`，行为与 Docker 镜像一致；群晖/威联通套件直接运行同版本 Docker 镜像：
+
+- 首次启动复制预置数据库（含系统标签，不含管理员）。服务启动后在日志中打印一次性初始化链接，令牌同时保存在数据目录的 `config/setup-token`；打开链接设置管理员账号后令牌即删除。桌面版和历史安卓单机版会自动打开该链接。
 - 每次启动执行 `prisma migrate deploy`，只做增量迁移，升级保留已有数据。
 - 启动时增量补齐小学、初中和高中语文的内置章节与知识点，并补齐大学各学科的年级根节点（大一 ~ 大四，不含知识点，供 AI 生成的标签挂载）；不删除已有标签，保留标签 ID、题目关联、自定义标签和其他标签体系；重复启动不会重复创建。
 - 数据库、`config/app-config.json` 和自动生成的 NextAuth 密钥都在数据目录，安装目录可以只读。
@@ -85,6 +84,8 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 
 ### 安卓手机 / 平板
 
+以下说明适用于此前已发布的 APK；本项目目前暂停安卓 APK 的构建和发布。
+
 安卓 App（`packaging/android`）分两种，各有手机版（`Phone`，锁定竖屏）和平板版（`Tablet`，横竖屏自动旋转）。安装时需允许「安装未知来源应用」。
 
 | | 单机版 `WrongNotebook-Android-<Phone\|Tablet>-<版本>.apk` | 客户端版 `WrongNotebook-Android-Client-<Phone\|Tablet>-<版本>.apk` |
@@ -142,8 +143,6 @@ node scripts/package/fnos-screenshots.mjs              # 生成飞牛OS 应用�
 node scripts/package/build.mjs synology                # 群晖 SPK（noarch，安装时在线拉取镜像），无需 bundle
 node scripts/package/build.mjs synology --arch x86_64 --image image.tar.gz  # 内置镜像的群晖 SPK，qnap 同
 node scripts/package/build.mjs qnap                    # 威联通 QPKG，需要 PATH 中有 QDK qbuild
-bash scripts/package/build-android-prisma-engines.sh dist/android-prisma-engines  # 安卓单机版需要的 Prisma 引擎
-node scripts/package/build.mjs android                # 单机版和客户端版 APK，可加 --mode standalone|client、--flavor phone|tablet
 ```
 
 群晖 SPK 和威联通 QPKG 是 Docker 套件，不打包 Node.js 或 Prisma 引擎；构建时只生成 compose 项目（群晖）或容器控制脚本（威联通）、`INFO`/`qpkg.cfg` 和图标。发版时 Packages 工作流等同一标签的镜像推送到 ghcr.io 后，用 skopeo 按架构导出为 `docker save` 格式的归档（`--image`，gzip 压缩，镜像名须为 `ghcr.io/margrop/wrong-notebook:<版本>`），内置进套件并按 `--arch x86_64` / `arm64` 分别出包（每个约 120 MB）：群晖经 `docker-project` 的 `preload-image` 加载，威联通把归档放进 QDK 的架构目录，启动时 `docker load`。不传 `--image` 时生成安装时在线拉取镜像的 noarch 套件，用于本地调试。`qnap` 需要 QDK 2.5.3：`/usr/share/QDK/bin` 加入 PATH，`qbuild` 生成自解压 `.qpkg`。
@@ -152,36 +151,13 @@ node scripts/package/build.mjs android                # 单机版和客户端版
 
 PDF 导入的浏览器端解析需要 pdfjs-dist 的 CMap 与标准字体数据（`public/pdfjs/`），`npm run build` 前会通过 `prebuild` 自动从 `pdfjs-dist` 包内复制到 `public/pdfjs/`（约 2.5MB），无需手动处理。
 
-安卓 APK 构建需要 JDK 17、Android SDK（`ANDROID_HOME`，compileSdk 35、build-tools 35.0.0）和 Gradle 8.11（PATH 中的 `gradle`，或用环境变量 `GRADLE` 指定）。客户端版不依赖 `bundle`；单机版还需要：
-
-- `dist/bundle`：与其他安装包相同的服务端。
-- 安卓 Prisma 引擎：Prisma 不提供安卓版本，`build-android-prisma-engines.sh` 按项目安装的 Prisma 版本下载对应提交的 prisma-engines 源码，用 Android NDK（`ANDROID_NDK_HOME`）和 rustup 交叉编译查询引擎与迁移引擎，约需 15–30 分钟。编译按单机版 `minSdk 26` 使用 api 26 工具链，并传入 `-Wl,-z,max-page-size=16384` 让 ELF LOAD 段满足 Android 15+ 的 16KB 页要求；`scripts/package/android-runtime.mjs` 组装运行时时会解析 ELF 并校验所有内置 `.so` 的 LOAD 段对齐，不满足时构建失败。输出目录默认 `dist/android-prisma-engines`，可用 `ANDROID_PRISMA_ENGINES_DIR` 指定。
-- `patchelf`（可用 `PATCHELF` 指定路径）和 `zip`。
-
-单机版内置的 Node.js 取自 [Termux](https://termux.dev) 软件源的 `nodejs`（当前 26.x，依赖 libicu 79；`nodejs-lts` 24.22 仍依赖 libicu 78，与软件源已更新的 libicu 79.1 不兼容）及其依赖库（构建时按软件源索引校验 SHA256，可用 `TERMUX_MIRROR` 指定镜像）。安卓只允许执行 `nativeLibraryDir` 中的程序，因此 Node.js、依赖库和引擎都以 `lib*.so` 的形式放进 `jniLibs/arm64-v8a`，由 `scripts/package/android-runtime.mjs` 改名并用 patchelf 改写依赖；服务端打包为 `assets/server.zip`，首次启动时解压。各组件的许可证随 APK 放在 `assets/licenses/`。网页端按需加载的 HEIC/HEIF 转换组件（heic-to 及其包含的 libheif、libde265）的第三方说明与许可证位于 `public/third-party-licenses/heic-to/`，随服务端 `public/` 目录进入 Docker 镜像、npm 包、桌面版、飞牛OS 安装包和单机版的 `server.zip`。
-
-versionCode 由版本号换算（`scripts/package/android-version.mjs`）：预览版 `2026.10.22-3` 为 `2026102203`，正式版 `2026.10.22` 为 `2026102299`，保证升级时递增。
-
-签名密钥通过环境变量传入：`ANDROID_KEYSTORE_FILE`（密钥库路径）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（缺省与密钥库密码相同）。未提供时使用调试签名，只能用于测试。
-
 - 版本号依次取 `--version`、环境变量 `PACKAGE_VERSION`、`package.json`。
 - `bundle` 会构建 Next.js；只改了打包脚本时可加 `--skip-build` 复用已有的 `.next`。
 - 产物全部输出到 `dist/`（已加入 `.gitignore`）。打包时会移除 standalone 带入的 `.env`、`config/` 和数据库文件，避免把本机密钥打进安装包。
 
 ## 发布
 
-推送 `v*` 标签后，`.github/workflows/packages.yml` 在各平台 Runner 上构建全部安装包并上传到对应的 GitHub Release；也可以在 Actions 页面手动运行，只生成构建产物。安卓 Prisma 引擎按引擎提交缓存，只有升级 Prisma 或修改编译脚本后才需要重新编译。
-
-安卓 APK 必须一直使用同一个密钥签名，否则用户无法覆盖安装升级。需要在仓库 Settings → Secrets and variables → Actions 中配置：
-
-| Secret | 说明 |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | 密钥库文件的 Base64（`base64 -i release.jks`） |
-| `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
-| `ANDROID_KEY_ALIAS` | 密钥别名 |
-| `ANDROID_KEY_PASSWORD` | 密钥密码，与密钥库密码相同时可不配置 |
-
-推送标签时未配置这些 Secret，安卓构建会失败，Release 也不会上传安装包；手动运行时使用调试签名。密钥库须妥善备份，丢失后已安装的用户只能卸载重装。
+推送 `v*` 标签后，`.github/workflows/packages.yml` 在各平台 Runner 上构建启用的安装包并上传到对应的 GitHub Release；安卓 APK 构建和发布已停用。
 
 飞牛OS 安装包（`.fpk`）使用飞牛开发者证书签名（`fnpack` 1.3.4+），需要在仓库 Settings → Secrets and variables → Actions 中配置：
 
@@ -204,9 +180,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |
 | `packaging/fnos/` | 飞牛OS manifest、生命周期脚本、安装向导和图标 |
 | `scripts/package/fnos-screenshots.mjs` | 采集飞牛OS 上架所需桌面（1920×1080）、平板（1600×1200）、手机（750×1624）三端截图 |
-| `packaging/android/` | 安卓 App Gradle 工程（单机版 / 客户端版 × 手机版 / 平板版） |
-| `scripts/package/android-runtime.mjs` | 组装安卓单机版内置的 Node.js、Prisma 引擎和服务端 |
-| `scripts/package/build-android-prisma-engines.sh` | 交叉编译安卓 Prisma 引擎 |
+| `packaging/android/` | 已发布安卓 App 的 Gradle 工程源码（当前不参与自动打包或发布） |
 
 ## 部署形态标识
 
