@@ -32,6 +32,7 @@ import type {
     ImportTaskDetail, ImportTaskListResponse, ImportTaskMode, ImportTaskStatus, ImportTaskSummary, ImportTaskTimings,
 } from "@/lib/import/import-task-types";
 import { createLogger } from "@/lib/logger";
+import { canWriteNotebook, getNotebookRole } from "@/lib/notebook-access";
 import { parsedQuestionToSavePayload } from "@/lib/question/parsed-question-payload";
 import { serializeWrite } from "@/lib/db-write-queue";
 import { prisma } from "@/lib/prisma";
@@ -222,10 +223,10 @@ async function findOwnTask(user: Pick<User, 'id'>, id: string): Promise<TaskWith
     return prisma.importTask.findFirst({ where: { id, userId: user.id }, include: withItem });
 }
 
-/** 错题本须属于当前用户 */
-async function ownsNotebook(userId: string, subjectId: string | null | undefined): Promise<boolean> {
+/** 指定错题本须对当前用户可写 */
+async function canWriteToNotebook(userId: string, subjectId: string | null | undefined): Promise<boolean> {
     if (!subjectId) return true;
-    return (await prisma.subject.count({ where: { id: subjectId, userId } })) > 0;
+    return canWriteNotebook(await getNotebookRole(userId, subjectId));
 }
 
 export function startHeartbeat(id: string, model: 'task' | 'batch' = 'task'): () => void {
@@ -400,8 +401,8 @@ async function fillMissingTags(task: ImportTask & { user: User }, result: Parsed
 
     // 目标错题本决定候选知识点范围
     const targetSubjectId = task.targetSubjectId ?? task.subjectId;
-    const notebook = targetSubjectId
-        ? await prisma.subject.findFirst({ where: { id: targetSubjectId, userId: task.user.id }, select: { stage: true, subjectKey: true, tagSet: true, name: true } })
+    const notebook = targetSubjectId && canWriteNotebook(await getNotebookRole(task.user.id, targetSubjectId))
+        ? await prisma.subject.findUnique({ where: { id: targetSubjectId }, select: { stage: true, subjectKey: true, tagSet: true, name: true } })
         : null;
 
     try {
@@ -534,7 +535,7 @@ async function createPendingImportTask(
     });
     if (existing) return { task: toDetail(existing), created: false };
 
-    if (!await ownsNotebook(user.id, input.subjectId) || !await ownsNotebook(user.id, input.targetSubjectId)) {
+    if (!await canWriteToNotebook(user.id, input.subjectId) || !await canWriteToNotebook(user.id, input.targetSubjectId)) {
         return { response: validationError('IMPORT_TASK_INVALID_NOTEBOOK') };
     }
 
@@ -743,7 +744,7 @@ export async function confirmImportTask(user: User, id: string, raw: unknown): P
     if (!parsed.success) return validationError('QUESTION_SAVE_INVALID_INPUT', parsed.error.issues);
     // 固定错题本的任务（从错题本的添加页发起）不允许改放到其他错题本
     const subjectId = task.targetSubjectId ?? parsed.data.subjectId ?? null;
-    if (!await ownsNotebook(user.id, subjectId)) return validationError('IMPORT_TASK_INVALID_NOTEBOOK');
+    if (!await canWriteToNotebook(user.id, subjectId)) return validationError('IMPORT_TASK_INVALID_NOTEBOOK');
 
     const release = register(id);
     const claimed = await serializeWrite(() => prisma.importTask.updateMany({

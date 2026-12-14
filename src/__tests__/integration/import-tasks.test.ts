@@ -209,6 +209,36 @@ describe('识别导入任务', () => {
         expect(other.data.message).toBe('IMPORT_TASK_INVALID_NOTEBOOK');
     });
 
+    it('共享错题本的可编辑成员可以通过导入任务保存，只读成员不可以', async () => {
+        await database.notebookShare.create({
+            data: {
+                subjectId: 'math',
+                memberId: 'user-2',
+                invitedById: 'user-1',
+                role: 'edit',
+                status: 'active',
+            },
+        });
+        asUser('user-2');
+
+        const { response, task } = await create({ subjectId: 'math', targetSubjectId: 'math' });
+        expect(response.status).toBe(202);
+        await waitForImportTaskForTest(task.id);
+        const saved = await confirm(task.id);
+        expect(saved.status).toBe(201);
+        const body = await saved.json();
+        expect(await database.errorItem.findUniqueOrThrow({ where: { id: body.id } }))
+            .toMatchObject({ userId: 'user-2', subjectId: 'math' });
+
+        await database.notebookShare.update({
+            where: { subjectId_memberId: { subjectId: 'math', memberId: 'user-2' } },
+            data: { role: 'read' },
+        });
+        const readOnly = await create({ subjectId: 'math', targetSubjectId: 'math' });
+        expect(readOnly.response.status).toBe(400);
+        expect(readOnly.data.message).toBe('IMPORT_TASK_INVALID_NOTEBOOK');
+    });
+
     it('自动入库：关闭人工确认时服务端识别后直接保存，复用判重规则', async () => {
         await database.user.update({ where: { id: 'user-1' }, data: { confirmBeforeImport: false } });
         const first = await create();
