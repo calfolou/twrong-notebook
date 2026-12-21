@@ -208,7 +208,7 @@ describe('desktop locale text', () => {
 
     it('en-US 全部文案为英文，不混入中文', () => {
         const en = localeText.desktopText('en-US');
-        expect(en.windowTitle).toBe('Wrong Notebook');
+        expect(en.windowTitle).toBe('tnotebook');
         expect(en.reloadButton).toBe('Reload');
         expect(en.quitButton).toBe('Quit');
         for (const text of collectTexts(en)) {

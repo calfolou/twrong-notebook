@@ -45,9 +45,9 @@
     <script>
         if (!/^zh/i.test(navigator.language || '')) {
             document.documentElement.lang = 'en';
-            document.title = 'PonyNote';
+            document.title = 'tnotebook';
             document.getElementById('title').textContent = 'Cannot reach the server';
-            document.getElementById('message').textContent = 'Check your network connection or make sure the PonyNote server is running, then try again.';
+            document.getElementById('message').textContent = 'Check your network connection or make sure the tnotebook server is running, then try again.';
             document.getElementById('retry').textContent = 'Retry';
         }
         document.getElementById('retry').addEventListener('click', function () {

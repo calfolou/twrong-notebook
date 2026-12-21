@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/icons/icon.png" width="128" height="128" alt="PonyNote app icon">
+  <img src="public/icons/icon.png" width="128" height="128" alt="tnotebook app icon">
 </p>
 
-# PonyNote (团宝错题本)
+# tnotebook (团宝错题本)
 
 [简体中文](README.md) | **English**
 
@@ -313,7 +313,7 @@ Unraid creates the host directories if they do not exist. After the first start,
 
 DSM 7.2 or later uses **Container Manager** (older versions use the Docker package). The suggested data directory is `/volume1/docker/wrong-notebook/{data,config}`; create it first in File Station or over SSH, and replace the path if your storage volume differs.
 
-**Package install (recommended)**: install Container Manager first, then choose `WrongNotebook-Synology-<version>-x86_64.spk` (Intel / AMD models) or `-arm64.spk` (64-bit ARM models) under Package Center → **Manual Install**. DSM 7.2.1 or later is required. The package creates the `wrong-notebook` project in Container Manager, loads the bundled image of the same version (no image download during installation), maps host port `39300` to container `3000`, and stores data in the package data directory `/volumeN/@appdata/wrongnotebook`; open the app from the **Wrong Notebook** icon in the DSM main menu or at `http://<NAS address>:39300`, and the first start shows the admin setup page. Upgrading the package recreates the container from the new image and keeps data; uninstalling keeps the data directory.
+**Package install (recommended)**: install Container Manager first, then choose `WrongNotebook-Synology-<version>-x86_64.spk` (Intel / AMD models) or `-arm64.spk` (64-bit ARM models) under Package Center → **Manual Install**. DSM 7.2.1 or later is required. The package creates the `wrong-notebook` project in Container Manager, loads the bundled image of the same version (no image download during installation), maps host port `39300` to container `3000`, and stores data in the package data directory `/volumeN/@appdata/wrongnotebook`; open the app from the **tnotebook** icon in the DSM main menu or at `http://<NAS address>:39300`, and the first start shows the admin setup page. Upgrading the package recreates the container from the new image and keeps data; uninstalling keeps the data directory.
 
 Manual container method:
 
@@ -725,16 +725,16 @@ Issues and pull requests are welcome. Please read the [contributing guide](CONTR
 Thank you to everyone who has contributed pull requests, reported bugs, suggested features, or shared feedback!
 
 <a href="https://github.com/margrop/wrong-notebook/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="PonyNote code contributors">
+  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="tnotebook code contributors">
 </a>
 
 See [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) for the full list of code contributors and issue reporters.
 
 ## ☕ Support the project
 
-If PonyNote saves you time organizing and reviewing mistakes, you can use Alipay to buy the author a coffee or help pay for the tokens used to test how different AI models recognize and solve questions. Thanks for your support!
+If tnotebook saves you time organizing and reviewing mistakes, you can use Alipay to buy the author a coffee or help pay for the tokens used to test how different AI models recognize and solve questions. Thanks for your support!
 
-<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="Alipay QR code for voluntary support of PonyNote" width="320"></a>
+<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="Alipay QR code for voluntary support of tnotebook" width="320"></a>
 
 On a phone, open the full image and save it, then select it from your photo album in Alipay's scanner.
 

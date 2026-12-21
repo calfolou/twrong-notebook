@@ -2,7 +2,7 @@
   <img src="public/icons/icon.png" width="128" height="128" alt="团宝错题本应用图标">
 </p>
 
-# 团宝错题本 (PonyNote)
+# 团宝错题本 (tnotebook)
 
 **简体中文** | [English](README.en.md)
 
@@ -756,7 +756,7 @@ E2E 启动器会在系统临时目录复制应用和依赖、执行正式迁移�
 感谢每一位提交过 Pull Request、反馈 Bug、提出功能建议或分享使用体验的社区成员！
 
 <a href="https://github.com/margrop/wrong-notebook/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="小马错题本代码贡献者头像墙">
+  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="团宝错题本代码贡献者头像墙">
 </a>
 
 完整的代码贡献者与 Issue 反馈鸣谢名单见 [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)。

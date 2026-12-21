@@ -19,7 +19,7 @@ export const en = {
             names: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Junior High Grade 1", "Junior High Grade 2", "Junior High Grade 3", "Senior High Grade 1", "Senior High Grade 2", "Senior High Grade 3", "Freshman", "Sophomore", "Junior", "Senior"],
         },
         pageTitle: {
-            base: "PonyNote",
+            base: "tnotebook",
             home: "Add Mistakes",
             addError: "Add Mistakes",
             examPrint: "Print",
@@ -234,11 +234,11 @@ export const en = {
             dark: "Dark",
         },
         browserSupport: {
-            outdatedWebView: "The Android System WebView on this phone is outdated ({version}), so some screens may be misplaced or display incorrectly. Update \"Android System WebView\" in your app store, then reopen PonyNote.",
+            outdatedWebView: "The Android System WebView on this phone is outdated ({version}), so some screens may be misplaced or display incorrectly. Update \"Android System WebView\" in your app store, then reopen tnotebook.",
             outdatedBrowser: "Your browser engine is outdated ({version}), so some screens may be misplaced or display incorrectly. Update your browser, then reopen this page.",
         },
         app: {
-            title: "PonyNote",
+            title: "tnotebook",
             subtitle: "AI-powered analysis and intelligent review",
             dragDrop: "Drag and drop an image here, or click to browse",
             analyzing: "AI is analyzing...",
@@ -1242,7 +1242,7 @@ export const en = {
                 title: "About",
                 version: "Version",
                 github: "GitHub Repository",
-                desc: "PonyNote - AI-powered learning assistant",
+                desc: "tnotebook - AI-powered learning assistant",
                 releaseNotes: "Release Notes",
                 feedback: "Feedback",
                 copyright: "© 2026 margrop · Based on wttwins/wrong-notebook · MIT License",
@@ -1864,7 +1864,7 @@ export const en = {
             seniorHigh: "Senior High",
             university: "University",
             login: {
-                title: "Login to PonyNote",
+                title: "Login to tnotebook",
                 failed: "Login failed, please check your credentials",
                 tooManyAttempts: "Too many failed attempts. Please try again in 15 minutes.",
                 cookieBlocked: "Sign-in succeeded, but the browser did not save the session cookie. Check that HTTP/HTTPS matches NEXTAUTH_URL and that cookies are enabled.",
@@ -2816,7 +2816,7 @@ export const en = {
             title: "Administrator Agreement",
             viewFull: "Read the full agreement",
             summary: [
-                "Wrong Notebook is open-source software under the MIT License, provided as is without warranty.",
+                "tnotebook is open-source software under the MIT License, provided as is without warranty.",
                 "The instance periodically sends anonymous usage statistics and error fingerprints to the Wrong Notebook collection service, without personal identities, question content, AI conversations or error messages.",
                 "Forwarding, local recording and error reporting can be turned off at any time under \"Settings → User Management → Privacy & telemetry\".",
                 "The administrator is responsible for the instance's security and compliance, including telling its users where data goes.",
@@ -2835,7 +2835,7 @@ export const en = {
         },
         telemetrySettings: {
             title: "Privacy & telemetry",
-            desc: "Help improve Wrong Notebook: with forwarding on, the instance periodically sends anonymous usage statistics and error fingerprints to the Wrong Notebook collection service, without personal identities, question content, AI conversations or error messages. Local recording is off by default; when on, data stays on this server for administrators to troubleshoot.",
+            desc: "Help improve tnotebook: with forwarding on, the instance periodically sends anonymous usage statistics and error fingerprints to the Wrong Notebook collection service, without personal identities, question content, AI conversations or error messages. Local recording is off by default; when on, data stays on this server for administrators to troubleshoot.",
             lockedByEnv: "All telemetry is turned off by the environment variable TELEMETRY_DISABLED=true. These settings are read-only.",
             consentPending: "The agreement has been updated. Forwarding is paused until you accept again.",
             eulaStatus: "Agreement: accepted {version} ({time})",

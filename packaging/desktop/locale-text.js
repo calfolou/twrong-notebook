@@ -12,15 +12,15 @@ function resolveLocale(appLocale) {
 function desktopText(locale) {
     if (resolveLocale(locale) === 'en') {
         return {
-            windowTitle: 'Wrong Notebook',
-            loadingTitle: 'Wrong Notebook',
-            loadingHint: 'Wrong Notebook is starting. The first launch initializes the database, please wait…',
-            serviceStoppedTitle: 'Wrong Notebook service stopped',
+            windowTitle: 'tnotebook',
+            loadingTitle: 'tnotebook',
+            loadingHint: 'tnotebook is starting. The first launch initializes the database, please wait…',
+            serviceStoppedTitle: 'tnotebook service stopped',
             serviceStoppedDetail: (exitCode, logFile, signal) => {
                 const reason = exitCode === null && signal ? `signal ${signal}` : `exit code ${exitCode}`;
                 return `The service process exited unexpectedly (${reason}).\nLog: ${logFile}`;
             },
-            startupFailedTitle: 'Wrong Notebook failed to start',
+            startupFailedTitle: 'tnotebook failed to start',
             crashTitle: 'Page process exited abnormally',
             crashDetail: (reason) => `The renderer process exited (${reason}). You can reload the page.`,
             loadFailedTitle: 'Page failed to load',

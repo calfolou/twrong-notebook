@@ -59,17 +59,17 @@ export const EULA_TEXT = {
 
 协议的实质内容（权利义务、数据收集范围、外发对象）变化时会升级版本。升级后，实例会暂停外发，管理员重新同意前无法进入管理功能；普通用户的使用不受影响。
 `,
-    en: `# Wrong Notebook Administrator Agreement
+    en: `# tnotebook Administrator Agreement
 
 Version: v1 · Effective date: 2026-11-05
 
 > This agreement is a general template and is not legal advice. Consult a legal professional for important deployments.
 
-This agreement applies to the party that deploys and operates a Wrong Notebook (wrong-notebook) instance (the "administrator"). It does not change how ordinary users register, sign in or use an instance.
+This agreement applies to the party that deploys and operates a tnotebook (wrong-notebook) instance (the "administrator"). It does not change how ordinary users register, sign in or use an instance.
 
 ## 1. Software license
 
-Wrong Notebook is open-source software licensed under the LICENSE file in its repository (MIT License). This agreement does not restrict any right granted by the LICENSE; where they conflict, the LICENSE prevails.
+tnotebook is open-source software licensed under the LICENSE file in its repository (MIT License). This agreement does not restrict any right granted by the LICENSE; where they conflict, the LICENSE prevails.
 
 ## 2. Intellectual property
 

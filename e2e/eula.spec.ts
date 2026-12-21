@@ -8,7 +8,7 @@ test('未登录访问使用协议页，标题随界面语言切换', async ({ pa
 
     await page.evaluate(() => localStorage.setItem('app-language', 'en'));
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Wrong Notebook Administrator Agreement' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('heading', { name: 'tnotebook Administrator Agreement' })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('heading', { name: /Data collection/ })).toBeVisible();
 
     await page.evaluate(() => localStorage.setItem('app-language', 'zh'));

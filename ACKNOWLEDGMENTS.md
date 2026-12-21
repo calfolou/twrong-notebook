@@ -1,8 +1,8 @@
 # 鸣谢 / Acknowledgments
 
-感谢每一位帮助小马错题本（PonyNote）变得更好的社区成员。无论是提交代码、反馈 Bug、提出功能建议，还是分享真实使用场景，都直接推动了项目的持续迭代。
+感谢每一位帮助团宝错题本（tnotebook）变得更好的社区成员。无论是提交代码、反馈 Bug、提出功能建议，还是分享真实使用场景，都直接推动了项目的持续迭代。
 
-Thank you to everyone who has helped make PonyNote better—whether through pull requests, bug reports, feature suggestions, or sharing real-world usage feedback.
+Thank you to everyone who has helped make tnotebook better—whether through pull requests, bug reports, feature suggestions, or sharing real-world usage feedback.
 
 ## 代码贡献 / Code Contributors (Pull Requests)
 
