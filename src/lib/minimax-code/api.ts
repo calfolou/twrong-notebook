@@ -10,8 +10,11 @@
 import "server-only";
 
 import crypto from 'crypto';
+import { createLogger } from '@/lib/logger';
 import { MINIMAX_CODE_SITES } from './constants';
 import type { MiniMaxCodeSite } from './constants';
+
+const logger = createLogger('minimax-code:checkin-api');
 
 export const MINIMAX_CODE_ACCOUNT_BASE = MINIMAX_CODE_SITES.cn.accountBase;
 export const MINIMAX_CODE_AGENT_BASE = MINIMAX_CODE_SITES.cn.agentBase;
@@ -97,6 +100,15 @@ async function readJson<T>(res: Response): Promise<T | null> {
     }
 }
 
+async function readJsonWithRawText<T>(res: Response): Promise<{ text: string; data: T | null }> {
+    const text = await res.text().catch(() => '');
+    try {
+        return { text, data: text ? JSON.parse(text) as T : null };
+    } catch {
+        return { text, data: null };
+    }
+}
+
 async function postForm<T>(url: string, fields: Record<string, string>): Promise<{ res: Response; body: T | null }> {
     const res = await request(url, {
         method: 'POST',
@@ -117,9 +129,12 @@ async function callAgentApi<T extends BaseResp>(site: MiniMaxCodeSite, token: st
         ...init,
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...init.headers },
     });
+    const { text, data } = await readJsonWithRawText<T>(res);
+    if (path.includes('/signin/status') || path.includes('/signin/claim')) {
+        logger.info({ site, path, rawResponse: text }, 'MiniMax Code check-in API raw response');
+    }
     if (res.status === 401) throw new MiniMaxCodeAuthError('MiniMax Code token rejected (401)');
     if (!res.ok) throw new Error(`MiniMax Code request failed: HTTP ${res.status}`);
-    const data = await readJson<T>(res);
     if (!data || data.base_resp?.status_code !== 0) {
         throw new Error(`MiniMax Code request failed: ${data?.base_resp?.status_msg || 'invalid response'}`);
     }
