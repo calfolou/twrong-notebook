@@ -5,11 +5,11 @@
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | npm | `npm install -g wrong-notebook` | 需要 Node.js 22.15 及以上，适合服务器或已有 Node 环境 |
-| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe` | 安装版 / 免安装版 |
-| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip` | 本地自签名（ad-hoc），未经 Apple 公证；首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
-| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb` | x86_64 与 arm64 |
+| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe`，或通过 Scoop（`margrop/scoop-bucket`）/ WinGet（`margrop.WrongNotebook`） | 安装版 / 免安装版 |
+| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip`，或通过 Homebrew：`brew install --cask --no-quarantine margrop/tap/wrong-notebook` | 本地自签名（ad-hoc），未经 Apple 公证；手动安装首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
+| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb`，Debian / Ubuntu 也可通过 APT 源 `https://www.ponynote.com/apt` 安装 `wrong-notebook-desktop` | x86_64 与 arm64 |
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
-| 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` | 套件中心手动安装；内置镜像的 Docker 套件，需 Container Manager |
+| 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` 或套件源 `https://www.ponynote.com/spk/` | 支持添加套件源在线安装/升级或手动安装；内置镜像的 Docker 套件，需 Container Manager |
 | 威联通 QTS | `WrongNotebook-QNAP-<版本>-x86_64.qpkg` / `-arm64.qpkg` | App Center 手动安装；内置镜像的 Docker 套件，需 Container Station |
 
 校验和见 Release 中的 `SHA256SUMS.txt`。
@@ -40,11 +40,32 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 
 桌面版基于 Electron，内置服务端，打开即用：
 
-- 服务只监听 `127.0.0.1`，默认端口 39300，被占用时自动顺延。
+- 内置服务端始终只监听 `127.0.0.1`（默认端口 39300，被占用时自动顺延）。
+- **可选局域网访问**：完成管理员初始化后，可通过菜单栏「文件 → 局域网访问…」（Windows / Linux 按 `Alt` 显示菜单栏，或直接在页面右键菜单打开）按需开启，支持「仅本次开启」或「长期开启」。开启后会启动受限的局域网 HTTP 转发网关（默认端口 39301，仅放行私有局域网 IP、拒绝公网来源并禁止访问 `/initialize`，且仍需账号密码登录）。Windows 首次弹出防火墙提示时请仅勾选「专用网络」，不要勾选「公用网络」。
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
+- Windows 桌面版也可通过 Scoop（免安装版）或 WinGet（安装版，仅同步正式版）安装和升级：
+  ```powershell
+  # Scoop
+  scoop bucket add margrop https://github.com/margrop/scoop-bucket
+  scoop install margrop/wrong-notebook
+
+  # WinGet（首次上架 microsoft/winget-pkgs 合并后可用）
+  winget install margrop.WrongNotebook
+  ```
 - 当前 Windows 安装包仍未签名，可能出现 SmartScreen 提示，选择「仍要运行」。项目已通过 SignPath Foundation 审核，正在用测试证书接入，取得生产证书后按 [Windows 签名配置](WINDOWS_SIGNING.md)启用；实际签名范围和职责见 [Code signing policy](CODE_SIGNING.md)，数据处理见[隐私说明](PRIVACY.md)。
+- macOS 桌面版也可通过自建 Homebrew Tap 安装或升级（仅同步正式版）：
+  ```bash
+  brew install --cask --no-quarantine margrop/tap/wrong-notebook
+  brew upgrade --cask --no-quarantine wrong-notebook
+  ```
 - macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.sign.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
+- Debian / Ubuntu 桌面版也可通过官方 APT 源在线安装与升级（仅同步正式版，索引托管在 `www.ponynote.com/apt`，`.deb` 下载重定向至 GitHub Releases）：
+  ```bash
+  curl -fsSL https://www.ponynote.com/apt/wrong-notebook.asc | sudo gpg --dearmor -o /usr/share/keyrings/wrong-notebook.gpg
+  echo "deb [signed-by=/usr/share/keyrings/wrong-notebook.gpg] https://www.ponynote.com/apt stable main" | sudo tee /etc/apt/sources.list.d/wrong-notebook.list
+  sudo apt update && sudo apt install wrong-notebook-desktop
+  ```
 - Linux 的 Prisma 引擎需要 OpenSSL 3（Ubuntu 22.04、Debian 12 及更新版本）。
 - `.deb` 安装包声明了 Electron 运行依赖（`libnss3`、`libgtk-3-0`、`libxss1`、`libgbm1`、`xdg-utils` 与 `libasound2 | libasound2t64`），安装时由包管理器补齐；AppImage 不自带这些库，需系统已安装。
 - Ubuntu 24.04 及更新版本默认通过 AppArmor 限制非特权用户命名空间，AppImage 启动可能报沙箱错误。优先安装 `.deb`；仍要用 AppImage 时，可临时执行 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`，或在 `/etc/sysctl.d/99-wrong-notebook.conf` 写入 `kernel.apparmor_restrict_unprivileged_userns=0` 后重启生效。
@@ -60,7 +81,9 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 ### 群晖 DSM
 
 1. 先在套件中心安装 **Container Manager**（20.10.23-1432 及以上）。
-2. 套件中心 →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD）或 `-arm64.spk`（64 位 ARM）；需要 DSM 7.2.1 及以上，不依赖 NAS 的 Node.js。
+2. 安装方式任选其一（需要 DSM 7.2.1 及以上，不依赖 NAS 的 Node.js）：
+   - **套件源在线安装（推荐）**：打开 **套件中心 → 设置 → 套件来源 → 新增**，名称填「小马错题本」，位置填 `https://www.ponynote.com/spk/`，确认后在左侧「社群」分类安装，后续新版本可直接在线升级。
+   - **手动安装**：套件中心 →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD）或 `-arm64.spk`（64 位 ARM）。
 3. 套件在 Container Manager 中创建项目 `wrong-notebook`，加载内置的 `ghcr.io/margrop/wrong-notebook:<版本>` 镜像并映射主机端口 `39300` → 容器 `3000`；安装时无需联网拉取镜像。
 4. 从 DSM 主菜单的「团宝错题本」图标或 `http://<NAS>:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据；卸载套件会移除容器和镜像，保留数据目录，重装后可继续使用。
 
@@ -170,11 +193,25 @@ PDF 导入的浏览器端解析需要 pdfjs-dist 的 CMap 与标准字体数据�
 
 npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OIDC）发布，不需要 `NPM_TOKEN`。npmjs.com 上 `wrong-notebook` 包的 Settings → Trusted Publisher 已登记 GitHub Actions：`margrop/wrong-notebook`、工作流 `packages.yml`；重命名该工作流文件时需同步修改登记。带 `-` 的预发布标签发布到 npm 的 `next` 标签。npm 发布在独立的 Job 中，失败不影响安装包上传到 Release。
 
+正式版（标签不含 `-`）上传到 Release 后，`packages.yml` 中的 `homebrew` Job 会运行 `scripts/package/homebrew-cask.mjs`，按 `SHA256SUMS.txt` 自动更新 [margrop/homebrew-tap](https://github.com/margrop/homebrew-tap) 的 `Casks/wrong-notebook.rb`。需要在 `margrop/homebrew-tap` 添加具备写入权限的 Deploy Key，并将对应私钥存入本仓库 Settings → Secrets and variables → Actions：
+
+| Secret | 说明 |
+| --- | --- |
+| `HOMEBREW_TAP_DEPLOY_KEY` | 具备 `margrop/homebrew-tap` 读写权限的 SSH Deploy Key 私钥；未配置时仅输出警告并跳过，不影响主发布 |
+| `SCOOP_BUCKET_DEPLOY_KEY` | 具备 `margrop/scoop-bucket` 读写权限的 SSH Deploy Key 私钥；由 `scoop` Job 按 `SHA256SUMS.txt` 自动更新 `bucket/wrong-notebook.json` |
+| `WINGET_TOKEN` | 具备 `public_repo` 权限的 GitHub PAT；`margrop.WrongNotebook` 首次合入 `microsoft/winget-pkgs` 后，由 `winget` Job 自动提交新版本升级 PR（可用 `scripts/package/winget-manifest.mjs` 生成首次上架清单） |
+| `APT_GPG_PRIVATE_KEY_BASE64` | APT 源签名用 GPG 私钥的 Base64，对应公钥位于官网仓库 `apt/wrong-notebook.asc` |
+| `PAGES_DEPLOY_KEY` | 具备 `margrop/wrong-notebook-github-pages` 读写权限的 SSH Deploy Key 私钥，由 `apt` Job 自动更新官网仓库 `apt/` 索引 |
+
 ## 目录结构
 
 | 路径 | 说明 |
 | --- | --- |
 | `scripts/package/build.mjs` | 构建脚本 |
+| `scripts/package/homebrew-cask.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Homebrew Cask 定义 |
+| `scripts/package/scoop-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Scoop 清单 |
+| `scripts/package/winget-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 WinGet 多文件 YAML 清单 |
+| `scripts/package/apt-repo.mjs` | 根据 `.deb` 安装包生成 Debian/Ubuntu APT 源 `Packages`、`Packages.gz` 与 `Release` |
 | `packaging/runtime/launcher.js` | 各安装包共用的启动器 |
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |

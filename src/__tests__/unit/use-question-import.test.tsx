@@ -8,6 +8,7 @@ import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { useQuestionImport } from '@/lib/hooks/use-question-import';
+import { USER_PREFERENCE_CHANGED_EVENT } from '@/components/settings/user-preference-switch';
 import { translations } from '@/lib/translations';
 
 const mocks = vi.hoisted(() => ({
@@ -107,6 +108,47 @@ afterEach(async () => {
 });
 
 describe('题目导入流程', () => {
+    it('快速连拍等待正面暂存后再解码背面，重裁或移除正面不关闭背面', async () => {
+        await render();
+        const front = new File(['front'], 'front.jpg');
+        const back = new File(['back'], 'back.jpg');
+        await act(async () => { await flow.selectImage(front); });
+        pipeline.prepareImage.mockResolvedValueOnce({ ...prepared, previewUrl: 'blob:back' });
+        await act(async () => {
+            void flow.addPart(FULL[0]);
+            await flow.continueFile(back);
+        });
+        expect(flow.partControls.parts).toEqual([IMAGE]);
+        expect(flow.croppingImage).toBe('blob:back');
+        await act(async () => flow.partControls.onEdit(0));
+        expect(flow.partEditor?.file).toBe(front);
+        await act(async () => flow.partEditor?.onSave({ ...flow.parts[0], dataUrl: 'recropped' }));
+        expect(flow.partControls.parts).toEqual(['recropped']);
+        await act(async () => flow.partControls.onRemove(0));
+        expect(flow.parts).toHaveLength(0);
+        expect(flow.croppingImage).toBe('blob:back');
+        expect(flow.isCropperOpen).toBe(true);
+        expect(mocks.createImportTask).not.toHaveBeenCalled();
+    });
+
+    it('取消续拍保留暂存，下一张裁剪失败时不覆盖原图', async () => {
+        await render();
+        await act(async () => { await flow.selectImage(new File(['front'], 'front.jpg')); });
+        await act(async () => { await flow.addPart(FULL[0]); });
+        expect(flow.isCropperOpen).toBe(false);
+        expect(flow.parts).toHaveLength(1);
+        await act(async () => { await flow.selectImage(new File(['back'], 'back.jpg')); });
+        pipeline.renderRegion.mockRejectedValueOnce(new Error('crop failed'));
+        await act(async () => {
+            void flow.addPart(FULL[0]);
+            await flow.continueFile(new File(['other'], 'other.jpg'));
+        });
+        expect(pipeline.prepareImage).toHaveBeenCalledTimes(2);
+        expect(flow.isCropperOpen).toBe(true);
+        expect(flow.parts).toHaveLength(1);
+        expect(mocks.createImportTask).not.toHaveBeenCalled();
+    });
+
     it('未开启人工确认时上传后创建服务端任务，不再遮挡页面；服务端入库后状态卡显示已保存，不自动标记已读', async () => {
         mocks.createImportTask.mockResolvedValueOnce(task());
         mocks.fetchImportTask.mockResolvedValue(task({ status: 'saved', errorItemId: 'saved', errorItemShortId: 'AbC234', notebookName: '数学', unread: true }));
@@ -239,7 +281,7 @@ describe('题目导入流程', () => {
         await render({ textNotebook: { id: 'nb-3', name: '数学' } });
 
         await act(async () => { await flow.submitText('1 + 1 = ?'); });
-        expect(mocks.post).toHaveBeenCalledWith('/api/reanswer', expect.objectContaining({ questionText: '1 + 1 = ?', subject: '数学', subjectId: 'nb-3' }), { timeout: 120000, recoverable: true });
+        expect(mocks.post).toHaveBeenCalledWith('/api/reanswer', expect.objectContaining({ questionText: '1 + 1 = ?', subject: '数学', subjectId: 'nb-3' }), expect.objectContaining({ timeout: 120000, recoverable: true, signal: expect.any(AbortSignal) }));
         expect(flow.parsedData).toMatchObject({ questionText: '1 + 1 = ?', mistakeStatus: 'unknown', subject: '其他' });
         expect(flow.currentImage).toBeNull();
     });
@@ -291,5 +333,34 @@ describe('题目导入流程', () => {
         mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'failed', mode: 'auto', error: 'AI_TIMEOUT' }));
         await act(async () => { await flow.refreshPendingTask(); });
         expect(flow.showPendingTaskCard).toBe(true);
+    });
+
+    it('手机端开启人工确认且仅启用 silentOnSuccess 时不强制自动入库，提示校对并展示待校对卡片', async () => {
+        mocks.confirmBeforeImport = true;
+        mocks.createImportTask.mockResolvedValueOnce(task({ status: 'analyzing', mode: 'review' }));
+        mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'review', mode: 'review', result: parsed, hasResult: true, unread: true }));
+        await render({ silentOnSuccess: true });
+        await act(async () => {});
+
+        await chooseAndCrop();
+        expect(mocks.createImportTask).toHaveBeenCalledWith(expect.not.objectContaining({ mode: 'auto' }));
+        expect(mocks.toastInfo).toHaveBeenCalledWith(translations.zh.upload.mobileReviewSubmitted);
+        await flushTimers();
+        expect(flow.showPendingTaskCard).toBe(true);
+        expect(flow.pendingTask?.status).toBe('review');
+    });
+
+    it('设置弹窗内切换导入前人工确认偏好时，当前录入页无需刷新立即同步生效', async () => {
+        mocks.confirmBeforeImport = false;
+        await render();
+        await act(async () => {});
+        expect(flow.confirmBeforeImport).toBe(false);
+
+        await act(async () => {
+            window.dispatchEvent(new CustomEvent(USER_PREFERENCE_CHANGED_EVENT, {
+                detail: { field: 'confirmBeforeImport', value: true },
+            }));
+        });
+        expect(flow.confirmBeforeImport).toBe(true);
     });
 });
